@@ -25,14 +25,14 @@ fi
 if tmux has-session -t "=$session_name" 2>/dev/null; then
   tmux attach -t "=$session_name"
 else
-  tmux new-session -d -s "$session_name" -n "editor"
+  tmux new-session -d -s "$session_name"
 
   tmux send-keys -t "$session_name:1" "nvim ." C-m
 
   tmux new-window -t "$session_name:2"
   tmux new-window -t "$session_name:3"
 
-  tmux new-window -t "$session_name:4" -n "ai"
+  tmux new-window -t "$session_name:4"
 
   if [[ "$WORK" == "true" ]]; then
     # omp needs to start first to open socket

@@ -30,7 +30,10 @@ die() {
 
 usage="usage: tlg <repo|owner/repo|.> [branch]"
 
-[[ "$1" == (-h|--help) ]] && { echo "$usage"; exit 0; }
+[[ "$1" == (-h|--help) ]] && {
+  echo "$usage"
+  exit 0
+}
 [[ -n "$1" && $# -le 2 && "$1" != -* && "$2" != -* ]] || die "$usage"
 
 target="$1"
@@ -46,7 +49,10 @@ if [[ "$target" == "." ]]; then
   repo_dir="$PWD"
   for line in "${(@f)$(git worktree list --porcelain)}"; do
     case "$line" in
-    "worktree "*) repo_dir="${line#worktree }"; break ;;
+    "worktree "*)
+      repo_dir="${line#worktree }"
+      break
+      ;;
     esac
   done
 elif [[ "$target" == */* ]]; then
@@ -59,8 +65,8 @@ elif [[ "$target" == */* ]]; then
 else
   matches=("$GITHUB_DIR"/*/"$target"(N/))
 
-  (( ${#matches} == 0 )) && die "No repo named $target in $GITHUB_DIR"
-  if (( ${#matches} > 1 )); then
+  ((${#matches} == 0)) && die "No repo named $target in $GITHUB_DIR"
+  if ((${#matches} > 1)); then
     echo "Multiple repos named $target, pass owner/repo instead:" >&2
     for dir in "${matches[@]}"; do echo "  ${dir:h:t}/$target" >&2; done
     exit 1
@@ -81,7 +87,10 @@ if [[ -n "$branch" ]]; then
   for line in "${(@f)$(g worktree list --porcelain)}"; do
     case "$line" in
     "worktree "*) wt_path="${line#worktree }" ;;
-    "branch refs/heads/$branch") dir="$wt_path"; break ;;
+    "branch refs/heads/$branch")
+      dir="$wt_path"
+      break
+      ;;
     esac
   done
 
@@ -119,7 +128,7 @@ if [[ -n "$branch" ]]; then
         [[ -z "$line" ]] && continue
 
         srcs=(${~line}(N))
-        if (( ${#srcs} == 0 )); then
+        if ((${#srcs} == 0)); then
           echo ".copy: no match for $line"
           continue
         fi
@@ -147,14 +156,14 @@ if tmux has-session -t "=$session_name" 2>/dev/null; then
   exit 0
 fi
 
-tmux new-session -d -s "$session_name" -n "editor" -c "$dir"
+tmux new-session -d -s "$session_name" -c "$dir"
 
 tmux send-keys -t "$session_name:1" "nvim ." C-m
 
 tmux new-window -t "$session_name:2" -c "$dir"
 tmux new-window -t "$session_name:3" -c "$dir"
 
-tmux new-window -t "$session_name:4" -n "ai" -c "$dir"
+tmux new-window -t "$session_name:4" -c "$dir"
 
 if [[ "$WORK" == "true" ]]; then
   # omp needs to start first to open socket

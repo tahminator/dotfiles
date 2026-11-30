@@ -142,8 +142,11 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 -- Fold `mod test` / `mod tests` blocks the first time a Rust buffer is shown.
--- LazyVim swaps foldexpr from treesitter to LSP once rust-analyzer attaches, which
--- resets fold state, so wait for the LSP foldexpr (or give up waiting after 3s).
+-- LazyVim swaps foldexpr from treesitter to LSP once rust-analyzer attaches, and that
+-- swap resets fold state. So never close under the treesitter foldexpr - closing early
+-- just gets silently reopened when the swap happens moments later. Only close once the
+-- LSP foldexpr is confirmed active and has a fold level for every target line; give up
+-- (without closing anything) if rust-analyzer never gets there within 30s.
 local rust_test_mod_query
 vim.api.nvim_create_autocmd("BufWinEnter", {
   group = vim.api.nvim_create_augroup("rust_fold_tests", { clear = true }),
@@ -179,23 +182,27 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     end
 
     local win = vim.api.nvim_get_current_win()
-    local deadline = vim.uv.now() + 3000
+    local deadline = vim.uv.now() + 30000
     local function try()
       if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then
         return
       end
       vim.api.nvim_win_call(win, function()
         local lsp_folds = vim.wo.foldexpr:find("lsp") ~= nil
-        local folds_ready = vim.iter(mods):all(function(mod)
-          return vim.fn.foldlevel(mod.line) > 0
-        end)
-        if not (lsp_folds and folds_ready) and vim.uv.now() < deadline then
-          return vim.defer_fn(try, 100)
+        local folds_ready = lsp_folds
+          and vim.iter(mods):all(function(mod)
+            return vim.fn.foldlevel(mod.line) > 0
+          end)
+        if not folds_ready then
+          if vim.uv.now() < deadline then
+            vim.defer_fn(try, 100)
+          end
+          return
         end
         local cursor = vim.fn.line(".")
         for _, mod in ipairs(mods) do
           -- don't hide the cursor if we jumped straight into a test
-          if vim.fn.foldlevel(mod.line) > 0 and (cursor < mod.first or cursor > mod.last) then
+          if cursor < mod.first or cursor > mod.last then
             vim.cmd(mod.line .. "foldclose")
           end
         end
