@@ -71,6 +71,15 @@ read -r "response?remove ${#worktrees} worktree(s)? (y/n) "
 [[ "$response" == [Yy] ]] || { echo "prune cancelled"; exit 0; }
 echo ""
 
+if [[ -n "$self_dir" ]]; then
+  echo "pruning the worktree you're in - swap off it now"
+  for i in 5 4 3 2 1; do
+    printf "\r  %ds..." "$i"
+    sleep 1
+  done
+  printf "\r       \r"
+fi
+
 skipped=()
 for dir in "${worktrees[@]}"; do
   name="${dir#$GITHUB_DIR/}"
