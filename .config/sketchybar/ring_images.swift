@@ -4,9 +4,9 @@ let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true
 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
 let variants: [(String, String, NSColor)] = [
-    ("battery", "battery.100", .white),
-    ("charging", "battery.100.bolt", NSColor(red: 0.49, green: 0.77, blue: 0.64, alpha: 1)),
-    ("low", "battery.25", NSColor(red: 0.91, green: 0.51, blue: 0.49, alpha: 1)),
+    ("battery", "bolt.fill", .white),
+    ("charging", "bolt.fill", NSColor(red: 0.49, green: 0.77, blue: 0.64, alpha: 1)),
+    ("low", "bolt.fill", NSColor(red: 0.91, green: 0.51, blue: 0.49, alpha: 1)),
     ("volume", "speaker.wave.2.fill", .white),
     ("mute", "speaker.slash.fill", .white),
     ("wifi", "wifi", .white),
@@ -49,7 +49,10 @@ for (name, symbolName, color) in variants {
         color.set()
         NSRect(origin: .zero, size: tinted.size).fill(using: .sourceAtop)
         tinted.unlockFocus()
-        tinted.draw(in: NSRect(x: 8, y: 8, width: 12, height: 12))
+        let fit = 12 / max(tinted.size.width, tinted.size.height)
+        let width = tinted.size.width * fit
+        let height = tinted.size.height * fit
+        tinted.draw(in: NSRect(x: 14 - width / 2, y: 14 - height / 2, width: width, height: height))
         NSGraphicsContext.restoreGraphicsState()
 
         guard let data = bitmap.representation(using: .png, properties: [:]) else { fatalError("Cannot encode PNG") }

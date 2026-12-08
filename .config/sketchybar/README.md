@@ -95,7 +95,7 @@ state changes also pulse the background. Wi-Fi maps signal strength from
 -90 dBm (empty) to -50 dBm (full), and a slashed icon indicates no reading.
 Battery charging and low-charge states have distinct colors. The first launch
 generates the ring images with macOS Swift/AppKit and caches them under
-`~/.cache/sketchybar/rings-v2`.
+`~/.cache/sketchybar/rings-v3`.
 
 The clock shows seconds. Each changing digit crossfades in place; stationary
 digits remain unchanged.

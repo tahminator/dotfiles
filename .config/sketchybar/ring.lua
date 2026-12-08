@@ -1,7 +1,7 @@
 local colors = require("colors")
 
 local home = assert(os.getenv("HOME"))
-local directory = home .. "/.cache/sketchybar/rings-v2"
+local directory = home .. "/.cache/sketchybar/rings-v3"
 local marker = io.open(directory .. "/wifi-off-100.png", "rb")
 if marker then
 	marker:close()
