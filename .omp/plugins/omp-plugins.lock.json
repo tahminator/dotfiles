@@ -9,6 +9,16 @@
       "version": "2.0.0",
       "enabledFeatures": null,
       "enabled": true
+    },
+    "databricks-enablement": {
+      "version": "0.1.2",
+      "enabledFeatures": null,
+      "enabled": true
+    },
+    "backstage": {
+      "version": "0.2.1",
+      "enabledFeatures": null,
+      "enabled": true
     }
   },
   "settings": {}
