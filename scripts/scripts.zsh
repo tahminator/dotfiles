@@ -42,6 +42,7 @@ SCRIPTS=(
   "rs"
   "rla"
   "rex-reload"
+  "import-omp-to-paseo"
 )
 
 for script in "${SCRIPTS[@]}"; do
